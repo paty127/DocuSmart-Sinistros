@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocuSmart Seguros — Painel de Sinistros</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --paper: #F6F4EE;
+    --ink: #14201C;
+    --ink-soft: #4A5650;
+    --line: #D8D3C5;
+    --moss: #1F4D3D;
+    --moss-deep: #0F2C22;
+    --rust: #B5562F;
+    --gold: #C9A24B;
+    --card: #FFFFFF;
+    --danger-bg: #FBEAE4;
+    --danger-ink: #8C3A1E;
+    --ok-bg: #E9F0E7;
+    --ok-ink: #1F4D3D;
+  }
+
+  *,*::before,*::after{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap{ max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+
+  /* ===== HEADER ===== */
+  header{
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    position: sticky; top:0; z-index: 50;
+  }
+  .header-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 20px 0;
+  }
+  .brand{ display:flex; align-items:center; gap:14px; }
+  .brand-mark{
+    width:38px; height:38px; border-radius:10px;
+    background: var(--moss);
+    display:flex; align-items:center; justify-content:center;
+    color:white; font-family:'Fraunces',serif; font-weight:600; font-size:18px;
+  }
+  .brand-name{ font-family:'Fraunces',serif; font-size:20px; font-weight:600; letter-spacing:-0.01em; }
+  .brand-sub{ font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.08em; margin-top:1px; }
+
+  nav{ display:flex; gap:28px; }
+  nav a{
+    color: var(--ink-soft); text-decoration:none; font-size:14px; font-weight:500;
+    padding-bottom:4px; border-bottom:2px solid transparent; cursor:pointer;
+  }
+  nav a.active, nav a:hover{ color: var(--moss); border-bottom-color: var(--moss); }
+
+  /* ===== HERO ===== */
+  .hero{
+    padding: 64px 0 48px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid{
+    display:grid; grid-template-columns: 1.3fr 1fr; gap: 56px; align-items:end;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color: var(--rust);
+    text-transform: uppercase; letter-spacing: 0.1em; margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:''; width:24px; height:1px; background: var(--rust); }
+
+  h1{
+    font-family:'Fraunces',serif; font-weight:500; font-size: clamp(34px, 4.4vw, 54px);
+    line-height: 1.05; letter-spacing: -0.02em; color: var(--moss-deep);
+  }
+  h1 em{ font-style:italic; color: var(--rust); font-weight:400; }
+
+  .hero-desc{
+    font-size: 15px; color: var(--ink-soft); margin-top: 20px; max-width: 480px; line-height: 1.65;
+  }
+
+  .hero-stats{
+    display:flex; flex-direction:column; gap:0; border-left: 1px solid var(--line); padding-left: 32px;
+  }
+  .hstat-icon{ font-size:18px; margin-bottom:4px; }
+  .hstat{ padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .hstat:last-child{ border-bottom:none; }
+  .hstat-num{ font-family:'Fraunces',serif; font-size: 32px; font-weight:500; color: var(--moss); line-height:1; }
+  .hstat-label{ font-size: 12px; color: var(--ink-soft); margin-top:6px; }
+
+  .hero-illustration{ width:100%; max-width:280px; margin: 0 auto 24px; display:block; }
+
+  /* ===== SECTION SHARED ===== */
+  section{ padding: 56px 0; border-bottom: 1px solid var(--line); }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:28px; gap:20px; flex-wrap:wrap; }
+  .section-title{ font-family:'Fraunces',serif; font-size:26px; font-weight:500; color: var(--moss-deep); }
+  .section-note{ font-size:13px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace; }
+
+  /* ===== PANEL TOOLBAR ===== */
+  .toolbar{
+    display:flex; gap:10px; margin-bottom: 20px; flex-wrap:wrap; align-items:center;
+  }
+  .pill-btn{
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:500;
+    padding: 8px 16px; border-radius: 999px; border:1px solid var(--line);
+    background: var(--card); color: var(--ink-soft); cursor:pointer; transition: all .15s;
+  }
+  .pill-btn:hover{ border-color: var(--moss); color: var(--moss); }
+  .pill-btn.active{ background: var(--moss); border-color: var(--moss); color: white; }
+  .spacer{ flex:1; }
+  .refresh-btn{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color: var(--moss);
+    background:none; border:1px solid var(--moss); border-radius:6px; padding:7px 14px; cursor:pointer;
+  }
+  .refresh-btn:hover{ background: var(--moss); color: white; }
+
+  /* ===== TABLE / CARDS ===== */
+  .case-list{ display:flex; flex-direction:column; gap:10px; }
+  .case-row{
+    background: var(--card); border:1px solid var(--line); border-radius:10px;
+    padding: 18px 20px; display:grid; grid-template-columns: 90px 1.4fr 1fr 1fr 110px 100px;
+    align-items:center; gap:16px; cursor:pointer; transition: border-color .15s, transform .1s;
+  }
+  .case-row:hover{ border-color: var(--moss); transform: translateX(2px); }
+  .case-id{ font-family:'IBM Plex Mono',monospace; font-size:12px; color: var(--ink-soft); }
+  .case-name{ font-weight:600; font-size:14px; }
+  .case-type{ font-size:12px; color: var(--ink-soft); text-transform: capitalize; }
+  .case-date{ font-size:13px; color: var(--ink-soft); font-family:'IBM Plex Mono',monospace; }
+  .case-value{ font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:500; text-align:right; }
+  .status-tag{
+    font-size:11px; font-weight:600; padding: 5px 10px; border-radius:999px; text-align:center;
+    text-transform: uppercase; letter-spacing:0.03em;
+  }
+  .status-concluido{ background: var(--ok-bg); color: var(--ok-ink); }
+  .status-suspeito{ background: var(--danger-bg); color: var(--danger-ink); }
+  .status-processando{ background:#F2EFE2; color:#7A6A2E; }
+
+  .case-row-header{
+    display:grid; grid-template-columns: 90px 1.4fr 1fr 1fr 110px 100px; gap:16px;
+    padding: 0 20px 10px; font-family:'IBM Plex Mono',monospace; font-size:11px;
+    color: var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em;
+  }
+
+  /* ===== EMPTY STATE ===== */
+  .empty{
+    text-align:center; padding: 60px 20px; color: var(--ink-soft); font-size:14px;
+  }
+
+  /* ===== RULES SECTION ===== */
+  .rules-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:16px; }
+  .rule-card{
+    background: var(--card); border:1px solid var(--line); border-radius: 12px; padding: 22px 24px;
+    position:relative;
+  }
+  .rule-num{
+    font-family:'Fraunces',serif; font-size:13px; color: var(--rust); font-weight:600;
+    margin-bottom: 10px; display:block;
+  }
+  .rule-title{ font-weight:600; font-size:15px; margin-bottom:8px; }
+  .rule-desc{ font-size:13px; color: var(--ink-soft); line-height:1.6; margin-bottom:12px; }
+  .rule-legal{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color: var(--moss);
+    background: var(--ok-bg); padding:8px 10px; border-radius:6px; line-height:1.5;
+  }
+
+  /* ===== LEGAL BASIS BANNER ===== */
+  .legal-banner{
+    background: var(--moss-deep); color: white; border-radius: 14px; padding: 32px 36px;
+    margin-bottom: 28px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap:28px;
+  }
+  .legal-item h4{ font-family:'Fraunces',serif; font-size:16px; font-weight:500; margin-bottom:8px; color: #E8DCC0; }
+  .legal-item p{ font-size:12.5px; color: #C9D4CC; line-height:1.6; }
+  .legal-item .ref{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; color: var(--gold); margin-top:8px; display:block; }
+
+  /* ===== DETAIL DRAWER ===== */
+  .drawer-overlay{
+    position:fixed; inset:0; background: rgba(15,44,34,0.4); display:none; z-index:100;
+    align-items:center; justify-content:flex-end;
+  }
+  .drawer-overlay.open{ display:flex; }
+  .drawer{
+    background: var(--paper); width: 460px; max-width: 92vw; height:100%;
+    padding: 32px; overflow-y:auto; box-shadow: -8px 0 30px rgba(0,0,0,0.15);
+    animation: slideIn .25s ease;
+  }
+  @keyframes slideIn{ from{ transform: translateX(20px); opacity:0; } to{ transform: translateX(0); opacity:1; } }
+  .drawer-close{
+    background:none; border:none; font-size:22px; color: var(--ink-soft); cursor:pointer; float:right;
+  }
+  .drawer h3{ font-family:'Fraunces',serif; font-size:22px; margin-bottom:4px; }
+  .drawer-id{ font-family:'IBM Plex Mono',monospace; font-size:12px; color: var(--ink-soft); margin-bottom:24px; }
+  .drawer-field{ margin-bottom:18px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+  .drawer-field:last-child{ border-bottom:none; }
+  .drawer-label{ font-size:11px; text-transform:uppercase; letter-spacing:0.05em; color: var(--ink-soft); margin-bottom:4px; }
+  .drawer-value{ font-size:14px; font-weight:500; }
+  .drawer-alert{
+    background: var(--danger-bg); color: var(--danger-ink); padding:14px 16px; border-radius:8px;
+    font-size:13px; line-height:1.6; margin-top:8px;
+  }
+  .pii-tag{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; background: var(--ok-bg);
+    color: var(--moss); padding:4px 9px; border-radius:6px; font-weight:500;
+  }
+
+  /* ===== FOOTER ===== */
+  footer{ padding: 32px 0; text-align:center; }
+  footer p{ font-size:12px; color: var(--ink-soft); font-family:'IBM Plex Mono',monospace; }
+
+  /* ===== LOADING ===== */
+  .loading-dot{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background: var(--gold); margin-right:8px; animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse{ 0%,100%{ opacity:0.3; } 50%{ opacity:1; } }
+
+  /* ===== MODAL UPLOAD ===== */
+  .modal-overlay{
+    position:fixed; inset:0; background: rgba(15,44,34,0.45); display:none; z-index:200;
+    align-items:center; justify-content:center; padding:24px;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background: var(--paper); width: 560px; max-width:100%; border-radius:16px;
+    padding: 32px; max-height: 88vh; overflow-y:auto;
+    animation: modalIn .2s ease;
+  }
+  @keyframes modalIn{ from{ transform: scale(0.97); opacity:0; } to{ transform: scale(1); opacity:1; } }
+  .modal-header{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
+  .modal h3{ font-family:'Fraunces',serif; font-size:22px; font-weight:500; }
+  .modal-sub{ font-size:13px; color:var(--ink-soft); margin-bottom:24px; }
+  .tab-switch{ display:flex; gap:8px; margin-bottom:20px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:4px; }
+  .tab-btn{ flex:1; text-align:center; padding:9px; border-radius:7px; font-size:13px; font-weight:500; cursor:pointer; color:var(--ink-soft); border:none; background:none; }
+  .tab-btn.active{ background: var(--moss); color:white; }
+  .field-label{ font-size:12px; font-weight:600; color:var(--ink); margin-bottom:6px; display:block; }
+  .field-input{
+    width:100%; padding:11px 14px; border:1px solid var(--line); border-radius:8px;
+    font-family:'Inter',sans-serif; font-size:14px; background:var(--card); margin-bottom:16px;
+  }
+  textarea.field-input{ min-height:140px; resize:vertical; font-family:'IBM Plex Mono',monospace; font-size:12.5px; }
+  .file-drop{
+    border: 1.5px dashed var(--line); border-radius:10px; padding: 28px; text-align:center;
+    margin-bottom:16px; cursor:pointer; background:var(--card);
+  }
+  .file-drop:hover{ border-color: var(--moss); }
+  .file-drop p{ font-size:13px; color:var(--ink-soft); }
+  .file-drop .file-name{ color: var(--moss); font-weight:600; margin-top:6px; }
+  .submit-btn{
+    width:100%; padding:13px; border-radius:8px; border:none; background: var(--moss); color:white;
+    font-size:14px; font-weight:600; cursor:pointer; margin-top:4px;
+  }
+  .submit-btn:hover{ background: var(--moss-deep); }
+  .submit-btn:disabled{ opacity:0.5; cursor:not-allowed; }
+  .modal-close{ background:none; border:none; font-size:24px; color:var(--ink-soft); cursor:pointer; line-height:1; }
+  .upload-status{
+    margin-top:16px; padding:14px 16px; border-radius:8px; font-size:13px; display:none; line-height:1.6;
+  }
+  .upload-status.show{ display:block; }
+  .upload-status.loading{ background:#F2EFE2; color:#7A6A2E; }
+  .upload-status.ok{ background: var(--ok-bg); color: var(--ok-ink); }
+  .upload-status.fraude{ background: var(--danger-bg); color: var(--danger-ink); }
+  .upload-status.erro{ background: var(--danger-bg); color: var(--danger-ink); }
+
+  @media (max-width: 860px){
+    .hero-grid{ grid-template-columns: 1fr; }
+    .hero-stats{ border-left:none; border-top:1px solid var(--line); padding-left:0; padding-top:24px; flex-direction:row; flex-wrap:wrap; }
+    .hstat{ border-bottom:none; flex:1; min-width:140px; }
+    .rules-grid{ grid-template-columns: 1fr; }
+    .legal-banner{ grid-template-columns: 1fr; }
+    .case-row, .case-row-header{ grid-template-columns: 1fr; gap:6px; }
+    .case-row{ text-align:left; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-inner">
+    <div class="brand">
+      <div class="brand-mark">D</div>
+      <div>
+        <div class="brand-name">DocuSmart</div>
+        <div class="brand-sub">Seguros · Painel Operacional</div>
+      </div>
+    </div>
+    <nav>
+      <a class="active" onclick="scrollToSection('painel')">Painel</a>
+      <a onclick="scrollToSection('regras')">Regras de Fraude</a>
+      <a onclick="scrollToSection('fluxo')">Fluxo</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="border-bottom:1px solid var(--line); padding-bottom:0;">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Hackathon Hack2Hire · Grupo 6</div>
+      <h1>Sinistros lidos<br/>em <em>segundos</em>, não em horas.</h1>
+      <p class="hero-desc">
+        Pipeline de IA generativa que le, classifica e estrutura os documentos de cada sinistro
+        automaticamente — com deteccao de fraude fundamentada em normas da SUSEP e do Codigo Civil.
+      </p>
+    </div>
+    <div>
+      <svg class="hero-illustration" viewBox="0 0 280 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustração de documento sendo analisado por IA">
+        <!-- pasta de fundo -->
+        <rect x="20" y="50" width="180" height="130" rx="10" fill="#E9E4D5"/>
+        <rect x="20" y="50" width="180" height="22" rx="10" fill="#D8D0BA"/>
+        <!-- documento principal -->
+        <rect x="55" y="30" width="140" height="170" rx="8" fill="#FFFFFF" stroke="#D8D3C5" stroke-width="1.5"/>
+        <rect x="72" y="52" width="80" height="6" rx="3" fill="#1F4D3D" opacity="0.85"/>
+        <rect x="72" y="66" width="106" height="4" rx="2" fill="#D8D3C5"/>
+        <rect x="72" y="76" width="106" height="4" rx="2" fill="#D8D3C5"/>
+        <rect x="72" y="86" width="70" height="4" rx="2" fill="#D8D3C5"/>
+        <rect x="72" y="104" width="106" height="4" rx="2" fill="#D8D3C5"/>
+        <rect x="72" y="114" width="106" height="4" rx="2" fill="#D8D3C5"/>
+        <rect x="72" y="124" width="90" height="4" rx="2" fill="#D8D3C5"/>
+        <rect x="72" y="142" width="60" height="4" rx="2" fill="#D8D3C5"/>
+        <rect x="72" y="152" width="106" height="4" rx="2" fill="#D8D3C5"/>
+        <!-- lupa / IA escaneando -->
+        <circle cx="206" cy="150" r="34" fill="#1F4D3D"/>
+        <circle cx="206" cy="150" r="34" fill="url(#scanGradient)" opacity="0.9"/>
+        <circle cx="206" cy="150" r="13" fill="none" stroke="white" stroke-width="2.5"/>
+        <line x1="215" y1="159" x2="224" y2="168" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        <path d="M198 144 L206 152 L216 138" stroke="#C9A24B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- pontos decorativos -->
+        <circle cx="240" cy="40" r="3" fill="#B5562F" opacity="0.6"/>
+        <circle cx="255" cy="60" r="2" fill="#C9A24B" opacity="0.7"/>
+        <circle cx="30" cy="30" r="2.5" fill="#1F4D3D" opacity="0.4"/>
+        <defs>
+          <linearGradient id="scanGradient" x1="172" y1="116" x2="240" y2="184" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#1F4D3D"/>
+            <stop offset="1" stop-color="#0F2C22"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-num">~2s</div>
+        <div class="hstat-label">Tempo medio de extracao por documento (vs. 60 min manual)</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num">5</div>
+        <div class="hstat-label">Regras de deteccao de fraude, com base legal documentada</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num">24h</div>
+        <div class="hstat-label">Disponibilidade do canal de consulta de status</div>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section id="painel">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Painel de sinistros</div>
+        <div class="section-note">Conectado a tabela DynamoDB · sinistros-grupo6</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="pill-btn active" data-filter="todos" onclick="filtrarStatus('todos', this)">Todos</button>
+      <button class="pill-btn" data-filter="concluido" onclick="filtrarStatus('concluido', this)">Concluidos</button>
+      <button class="pill-btn" data-filter="suspeito" onclick="filtrarStatus('suspeito', this)">Suspeitos de fraude</button>
+      <button class="pill-btn" data-filter="processando" onclick="filtrarStatus('processando', this)">Em processamento</button>
+      <div class="spacer"></div>
+      <button class="pill-btn" style="background: var(--moss); color:white; border-color:var(--moss)" onclick="abrirModalUpload()">+ Novo sinistro</button>
+      <button class="refresh-btn" onclick="carregarDados()">↻ Atualizar</button>
+    </div>
+
+    <div class="case-row-header">
+      <span>ID</span>
+      <span>Segurado</span>
+      <span>Tipo</span>
+      <span>Data</span>
+      <span style="text-align:right">Valor</span>
+      <span style="text-align:center">Status</span>
+    </div>
+
+    <div class="case-list" id="caseList">
+      <div class="empty">
+        <span class="loading-dot"></span> Carregando sinistros...
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="regras">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Regras de deteccao de fraude</div>
+        <div class="section-note">Aplicadas pelo agente Bedrock a cada documento processado</div>
+      </div>
+    </div>
+
+    <div class="legal-banner">
+      <div class="legal-item">
+        <h4>Circular SUSEP 621/2021</h4>
+        <p>Define prazo de 30 dias corridos para regulacao do sinistro, contados da entrega completa da documentacao. Tambem rege quais documentos podem ser exigidos por cobertura.</p>
+        <span class="ref">Art. 41 e Art. 43</span>
+      </div>
+      <div class="legal-item">
+        <h4>Codigo Civil Brasileiro</h4>
+        <p>Estabelece o dever de boa-fe nas declaracoes do segurado e a obrigacao de comunicar o sinistro assim que dele tiver conhecimento.</p>
+        <span class="ref">Art. 765 a 771, Lei 10.406/2002</span>
+      </div>
+      <div class="legal-item">
+        <h4>Lei 15.040/2024</h4>
+        <p>Nova lei do contrato de seguro, reforca regras de transparencia documental e prazos de regulacao do sinistro no mercado segurador brasileiro.</p>
+        <span class="ref">Marco Legal dos Seguros</span>
+      </div>
+    </div>
+
+    <div class="rules-grid">
+      <div class="rule-card">
+        <span class="rule-num">Regra 01</span>
+        <div class="rule-title">Inconsistencia de datas</div>
+        <div class="rule-desc">Data de emissao do laudo medico ou tecnico anterior a data registrada do sinistro no boletim de ocorrencia.</div>
+        <div class="rule-legal">Base: dever de boa-fe nas declaracoes (Art. 765, Codigo Civil) — documentos emitidos antes do fato relatado indicam possivel fraude documental.</div>
+      </div>
+
+      <div class="rule-card">
+        <span class="rule-num">Regra 02</span>
+        <div class="rule-title">Valor acima do limite sem laudo</div>
+        <div class="rule-desc">Valor estimado do sinistro superior a R$ 50.000 sem laudo tecnico correspondente no mesmo pacote de documentos.</div>
+        <div class="rule-legal">Base: Circular SUSEP 621/2021, Art. 41 — documentacao basica exigivel por cobertura deve ser proporcional ao valor do sinistro.</div>
+      </div>
+
+      <div class="rule-card">
+        <span class="rule-num">Regra 03</span>
+        <div class="rule-title">Reincidencia em curto prazo</div>
+        <div class="rule-desc">Mesmo CPF do segurado com mais de 2 sinistros abertos nos ultimos 30 dias, verificado no historico do DynamoDB.</div>
+        <div class="rule-legal">Base: Art. 768, Codigo Civil — perda de direito a garantia em caso de agravamento intencional do risco.</div>
+      </div>
+
+      <div class="rule-card">
+        <span class="rule-num">Regra 04</span>
+        <div class="rule-title">Campos criticos ilegiveis</div>
+        <div class="rule-desc">Confianca de extracao classificada como baixa em campos obrigatorios como CPF, data da ocorrencia ou valor estimado.</div>
+        <div class="rule-legal">Base: Art. 41, Circular SUSEP 621/2021 — documentacao deve permitir analise objetiva pela seguradora.</div>
+      </div>
+
+      <div class="rule-card">
+        <span class="rule-num">Regra 05</span>
+        <div class="rule-title">Divergencia de identidade</div>
+        <div class="rule-desc">Nome do segurado no documento de identidade diverge do nome no formulario de abertura do sinistro.</div>
+        <div class="rule-legal">Base: Art. 766, Codigo Civil — declaracoes inexatas ou omissoes de fato relevante por parte do segurado.</div>
+      </div>
+
+      <div class="rule-card" style="background: var(--ok-bg); border-color: var(--moss);">
+        <span class="rule-num" style="color:var(--moss)">Importante</span>
+        <div class="rule-title">Limitacao do prototipo</div>
+        <div class="rule-desc" style="margin-bottom:0">
+          As regras foram fundamentadas em normas reais do setor (SUSEP e Codigo Civil), mas o
+          sistema nao substitui analise juridica formal. Casos sinalizados sao direcionados
+          a um analista humano para decisao final — a IA apoia, nao decide sozinha.
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px; background: var(--card); border:1px solid var(--line); border-radius:14px; padding:28px 32px; display:grid; grid-template-columns: 100px 1fr; gap:24px; align-items:center;">
+      <svg width="90" height="90" viewBox="0 0 90 90" fill="none">
+        <circle cx="45" cy="45" r="40" fill="#F2EFE2"/>
+        <path d="M45 18 L66 27 L66 45 C66 58 57 67 45 72 C33 67 24 58 24 45 L24 27 Z" fill="#1F4D3D"/>
+        <path d="M36 45 L42 51 L55 36" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="68" cy="22" r="9" fill="#C9A24B"/>
+        <text x="68" y="26" text-anchor="middle" font-family="monospace" font-size="11" fill="white" font-weight="bold">PII</text>
+      </svg>
+      <div>
+        <div class="rule-title" style="font-size:17px; margin-bottom:6px;">Protecao de dados sensiveis com Amazon Comprehend</div>
+        <div class="rule-desc" style="margin-bottom:0">
+          Cada documento processado passa por deteccao automatica de dados pessoais (CPF, nome, telefone, endereco)
+          usando <strong>Amazon Comprehend (Detect PII Entities)</strong>. Essa abordagem foi escolhida no lugar do
+          Amazon Macie, que faz a varredura completa de buckets S3 mas estava indisponivel no ambiente do hackathon —
+          o Comprehend cumpre o mesmo objetivo de identificar PII, atuando diretamente sobre o texto extraido no pipeline.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fluxo" style="border-bottom:none;">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Como funciona</div>
+        <div class="section-note">Do upload do documento ao registro no sistema</div>
+      </div>
+    </div>
+    <div class="rules-grid">
+      <div class="rule-card">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="margin-bottom:10px">
+          <rect x="6" y="4" width="24" height="32" rx="3" fill="#F2EFE2" stroke="#1F4D3D" stroke-width="1.5"/>
+          <line x1="12" y1="12" x2="24" y2="12" stroke="#1F4D3D" stroke-width="1.5"/>
+          <line x1="12" y1="18" x2="24" y2="18" stroke="#D8D3C5" stroke-width="1.5"/>
+          <line x1="12" y1="24" x2="20" y2="24" stroke="#D8D3C5" stroke-width="1.5"/>
+          <circle cx="29" cy="30" r="8" fill="#1F4D3D"/>
+          <path d="M26 30 L28.5 32.5 L33 27" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <span class="rule-num">01</span>
+        <div class="rule-title">Upload do documento</div>
+        <div class="rule-desc" style="margin-bottom:0">Cliente ou analista envia o pacote de sinistro. Documento e armazenado no Amazon S3.</div>
+      </div>
+      <div class="rule-card">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="margin-bottom:10px">
+          <rect x="5" y="8" width="22" height="26" rx="3" fill="#F2EFE2" stroke="#8C4FFF" stroke-width="1.5"/>
+          <line x1="10" y1="15" x2="22" y2="15" stroke="#8C4FFF" stroke-width="1.5" opacity="0.6"/>
+          <line x1="10" y1="20" x2="22" y2="20" stroke="#8C4FFF" stroke-width="1.5" opacity="0.4"/>
+          <circle cx="27" cy="27" r="9" fill="none" stroke="#8C4FFF" stroke-width="2"/>
+          <circle cx="27" cy="27" r="3" fill="#8C4FFF"/>
+          <path d="M30 24 L34 20" stroke="#8C4FFF" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="rule-num">02</span>
+        <div class="rule-title">Extracao com IA</div>
+        <div class="rule-desc" style="margin-bottom:0">Amazon Bedrock (Claude) le o conteudo e extrai os dados estruturados em JSON.</div>
+      </div>
+      <div class="rule-card">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="margin-bottom:10px">
+          <rect x="5" y="6" width="30" height="22" rx="3" fill="#F2EFE2" stroke="#C9A24B" stroke-width="1.5"/>
+          <path d="M11 17 L15 21 L21 13" stroke="#1F4D3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <line x1="25" y1="13" x2="30" y2="13" stroke="#D8D3C5" stroke-width="1.5"/>
+          <line x1="25" y1="20" x2="30" y2="20" stroke="#D8D3C5" stroke-width="1.5"/>
+          <path d="M14 30 L20 36 L26 30" stroke="#B5562F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <span class="rule-num">03</span>
+        <div class="rule-title">Aplicacao das regras</div>
+        <div class="rule-desc" style="margin-bottom:0">As 5 regras de negocio sao avaliadas. Casos suspeitos sao sinalizados automaticamente.</div>
+      </div>
+      <div class="rule-card">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="margin-bottom:10px">
+          <path d="M20 6 C12 6 6 12 6 20 C6 28 12 34 20 34 C24 34 27.5 32.5 30 30" stroke="#1F4D3D" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M28 8 L34 8 L34 14" stroke="#B5562F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <line x1="34" y1="8" x2="24" y2="18" stroke="#B5562F" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="3" fill="#C9A24B"/>
+        </svg>
+        <span class="rule-num">04</span>
+        <div class="rule-title">Alerta e registro</div>
+        <div class="rule-desc" style="margin-bottom:0">Amazon SNS notifica o analista por e-mail. Status fica disponivel neste painel em tempo real.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>DocuSmart Seguros · Protótipo Hack2Hire 2026 · Escola da Nuvem + AWS · Grupo 6</p>
+</footer>
+
+<!-- DRAWER DE DETALHES -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="fecharDrawerSeOverlay(event)">
+  <div class="drawer">
+    <button class="drawer-close" onclick="fecharDrawer()">&times;</button>
+    <h3 id="drawerNome">—</h3>
+    <div class="drawer-id" id="drawerId">—</div>
+
+    <div class="drawer-field">
+      <div class="drawer-label">Tipo de documento</div>
+      <div class="drawer-value" id="drawerTipo">—</div>
+    </div>
+    <div class="drawer-field">
+      <div class="drawer-label">Data da ocorrencia</div>
+      <div class="drawer-value" id="drawerData">—</div>
+    </div>
+    <div class="drawer-field">
+      <div class="drawer-label">Valor estimado</div>
+      <div class="drawer-value" id="drawerValor">—</div>
+    </div>
+    <div class="drawer-field">
+      <div class="drawer-label">Confianca da extracao</div>
+      <div class="drawer-value" id="drawerConfianca">—</div>
+    </div>
+    <div class="drawer-field">
+      <div class="drawer-label">Metodo de extracao de texto</div>
+      <div class="drawer-value" id="drawerFonte">—</div>
+    </div>
+    <div class="drawer-field" id="drawerPiiField" style="display:none">
+      <div class="drawer-label">Dados sensíveis detectados (Amazon Comprehend)</div>
+      <div id="drawerPiiTags" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
+    </div>
+    <div class="drawer-field" id="drawerFraudeField" style="display:none">
+      <div class="drawer-label">Alerta de fraude</div>
+      <div class="drawer-alert" id="drawerFraudeMsg">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE UPLOAD -->
+<div class="modal-overlay" id="uploadOverlay" onclick="fecharModalSeOverlay(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3>Novo sinistro</h3>
+      </div>
+      <button class="modal-close" onclick="fecharModalUpload()">&times;</button>
+    </div>
+    <p class="modal-sub">Envie o documento — o pipeline processa via Amazon Bedrock automaticamente.</p>
+
+    <div class="tab-switch">
+      <button class="tab-btn active" id="tabTexto" onclick="trocarTab('texto')">Colar texto</button>
+      <button class="tab-btn" id="tabArquivo" onclick="trocarTab('arquivo')">Enviar arquivo</button>
+    </div>
+
+    <div id="painelTexto">
+      <label class="field-label">Nome do documento</label>
+      <input type="text" id="nomeArquivoTexto" class="field-input" placeholder="ex: boletim_ocorrencia.txt" value="documento.txt">
+      <label class="field-label">Conteúdo do documento</label>
+      <textarea id="conteudoTexto" class="field-input" placeholder="Cole aqui o texto do boletim de ocorrência, laudo médico, nota fiscal..."></textarea>
+    </div>
+
+    <div id="painelArquivo" style="display:none">
+      <label class="field-label">Selecione o arquivo</label>
+      <div class="file-drop" onclick="document.getElementById('inputArquivo').click()">
+        <p>Clique para escolher um arquivo (PDF, TXT, imagem)</p>
+        <div class="file-name" id="nomeArquivoSelecionado"></div>
+      </div>
+      <input type="file" id="inputArquivo" style="display:none" onchange="arquivoSelecionado(this)">
+    </div>
+
+    <button class="submit-btn" id="btnEnviar" onclick="enviarDocumento()">Processar documento</button>
+
+    <div class="upload-status" id="uploadStatus"></div>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // CONFIGURAÇÃO — preencher com a URL do API Gateway quando criado.
+  // Enquanto isso, o painel usa dados de demonstração baseados
+  // nos testes reais já feitos na conta AWS do Grupo 6.
+  // ============================================================
+  const API_URL = "https://wqdikpwdq2.execute-api.us-east-1.amazonaws.com/prod/sinistros";
+  const UPLOAD_URL = "https://wqdikpwdq2.execute-api.us-east-1.amazonaws.com/prod/upload";
+
+  const DADOS_DEMO = [
+    {
+      sinistro_id: "SIN-46354D539CC6",
+      nome_segurado: "Maria Aparecida Silva",
+      tipo_documento: "boletim_ocorrencia",
+      data_ocorrencia: "2026-06-10",
+      valor_estimado: 85000,
+      status: "concluido",
+      confianca: "alta",
+      suspeita_fraude: false,
+      pii_detectado: [{tipo:"NAME", confianca:0.99}, {tipo:"PHONE", confianca:0.95}],
+    },
+    {
+      sinistro_id: "SIN-05AF7039E31D",
+      nome_segurado: "João Pedro Santos",
+      tipo_documento: "boletim_ocorrencia",
+      data_ocorrencia: "2026-06-15",
+      valor_estimado: 950000,
+      status: "suspeito",
+      confianca: "media",
+      suspeita_fraude: true,
+      motivo_suspeita: "Data de emissão do laudo (10/06) anterior à data da ocorrência relatada (15/06). Documento sem assinatura do delegado responsável.",
+      pii_detectado: [{tipo:"NAME", confianca:0.98}],
+    },
+  ];
+
+  let filtroAtual = "todos";
+  let dadosAtuais = [];
+
+  function fmtMoeda(v){
+    if(v === null || v === undefined) return "—";
+    return "R$ " + Number(v).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  function fmtData(d){
+    if(!d) return "—";
+    const [y,m,day] = d.split("-");
+    return `${day}/${m}/${y}`;
+  }
+
+  function statusLabel(s){
+    return { concluido: "Concluído", suspeito: "Suspeito", processando: "Processando", erro: "Erro" }[s] || s;
+  }
+
+  async function carregarDados(){
+    const listEl = document.getElementById("caseList");
+    listEl.innerHTML = `<div class="empty"><span class="loading-dot"></span> Carregando sinistros...</div>`;
+
+    if (API_URL) {
+      try {
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        // O API Gateway retorna o body como string JSON dentro do objeto de resposta
+        const parsed = typeof json.body === "string" ? JSON.parse(json.body) : json;
+        dadosAtuais = parsed.items || parsed;
+      } catch (e) {
+        dadosAtuais = DADOS_DEMO;
+      }
+    } else {
+      await new Promise(r => setTimeout(r, 500));
+      dadosAtuais = DADOS_DEMO;
+    }
+
+    renderLista();
+  }
+
+  function filtrarStatus(status, btn){
+    filtroAtual = status;
+    document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderLista();
+  }
+
+  function renderLista(){
+    const listEl = document.getElementById("caseList");
+    const filtrados = filtroAtual === "todos"
+      ? dadosAtuais
+      : dadosAtuais.filter(d => d.status === filtroAtual);
+
+    if (filtrados.length === 0){
+      listEl.innerHTML = `<div class="empty">Nenhum sinistro encontrado para este filtro.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtrados.map(d => `
+      <div class="case-row" onclick='abrirDrawer(${JSON.stringify(d).replace(/'/g, "&apos;")})'>
+        <div class="case-id">${d.sinistro_id.replace("SIN-","#")}</div>
+        <div class="case-name">${d.nome_segurado || "—"}</div>
+        <div class="case-type">${(d.tipo_documento || "—").replace(/_/g," ")}</div>
+        <div class="case-date">${fmtData(d.data_ocorrencia)}</div>
+        <div class="case-value">${fmtMoeda(d.valor_estimado)}</div>
+        <div style="text-align:center">
+          <span class="status-tag status-${d.status}">${statusLabel(d.status)}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function abrirDrawer(d){
+    document.getElementById("drawerNome").textContent = d.nome_segurado || "Segurado não identificado";
+    document.getElementById("drawerId").textContent = d.sinistro_id;
+    document.getElementById("drawerTipo").textContent = (d.tipo_documento || "—").replace(/_/g," ");
+    document.getElementById("drawerData").textContent = fmtData(d.data_ocorrencia);
+    document.getElementById("drawerValor").textContent = fmtMoeda(d.valor_estimado);
+    document.getElementById("drawerConfianca").textContent = (d.confianca || "—").toUpperCase();
+
+    const fonteLabels = {
+      "textract": "Amazon Textract (OCR — imagem/PDF)",
+      "leitura_direta": "Leitura direta (texto puro)",
+    };
+    document.getElementById("drawerFonte").textContent =
+      fonteLabels[d.fonte_extracao] || d.fonte_extracao || "—";
+
+    const piiField = document.getElementById("drawerPiiField");
+    const piiTags = document.getElementById("drawerPiiTags");
+    if (d.pii_detectado && d.pii_detectado.length > 0){
+      piiField.style.display = "block";
+      piiTags.innerHTML = d.pii_detectado.map(p => `<span class="pii-tag">${p.tipo}</span>`).join("");
+    } else {
+      piiField.style.display = "none";
+    }
+
+    const fraudeField = document.getElementById("drawerFraudeField");
+    if (d.suspeita_fraude){
+      fraudeField.style.display = "block";
+      document.getElementById("drawerFraudeMsg").textContent = d.motivo_suspeita || "Inconsistência detectada pelo agente de IA.";
+    } else {
+      fraudeField.style.display = "none";
+    }
+
+    document.getElementById("drawerOverlay").classList.add("open");
+  }
+
+  function fecharDrawer(){
+    document.getElementById("drawerOverlay").classList.remove("open");
+  }
+
+  function fecharDrawerSeOverlay(e){
+    if (e.target.id === "drawerOverlay") fecharDrawer();
+  }
+
+  function scrollToSection(id){
+    document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ===== MODAL DE UPLOAD =====
+  let abaAtiva = "texto";
+  let arquivoBase64 = null;
+  let arquivoNome = null;
+
+  function abrirModalUpload(){
+    document.getElementById("uploadOverlay").classList.add("open");
+  }
+
+  function fecharModalUpload(){
+    document.getElementById("uploadOverlay").classList.remove("open");
+    document.getElementById("uploadStatus").className = "upload-status";
+    document.getElementById("conteudoTexto").value = "";
+    document.getElementById("nomeArquivoSelecionado").textContent = "";
+    arquivoBase64 = null;
+    arquivoNome = null;
+  }
+
+  function fecharModalSeOverlay(e){
+    if (e.target.id === "uploadOverlay") fecharModalUpload();
+  }
+
+  function trocarTab(tab){
+    abaAtiva = tab;
+    document.getElementById("tabTexto").classList.toggle("active", tab === "texto");
+    document.getElementById("tabArquivo").classList.toggle("active", tab === "arquivo");
+    document.getElementById("painelTexto").style.display = tab === "texto" ? "block" : "none";
+    document.getElementById("painelArquivo").style.display = tab === "arquivo" ? "block" : "none";
+  }
+
+  function arquivoSelecionado(input){
+    const file = input.files[0];
+    if (!file) return;
+    arquivoNome = file.name;
+    arquivoBase64 = null;
+    document.getElementById("nomeArquivoSelecionado").textContent = "Lendo arquivo...";
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      // Remove o prefixo "data:...;base64," do resultado
+      arquivoBase64 = reader.result.split(",")[1];
+      document.getElementById("nomeArquivoSelecionado").textContent = file.name + " ✓";
+    };
+    reader.onerror = () => {
+      document.getElementById("nomeArquivoSelecionado").textContent = "Erro ao ler o arquivo";
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function enviarDocumento(){
+    const statusEl = document.getElementById("uploadStatus");
+    const btnEl = document.getElementById("btnEnviar");
+
+    let payload = {};
+
+    if (abaAtiva === "texto") {
+      const nome = document.getElementById("nomeArquivoTexto").value.trim() || "documento.txt";
+      const texto = document.getElementById("conteudoTexto").value.trim();
+      if (!texto) {
+        mostrarStatus("erro", "Cole o conteúdo do documento antes de enviar.");
+        return;
+      }
+      payload = { nome_arquivo: nome, conteudo_texto: texto };
+    } else {
+      if (!arquivoBase64) {
+        mostrarStatus("erro", "Aguarde o arquivo terminar de carregar (ou selecione um arquivo).");
+        return;
+      }
+      payload = { nome_arquivo: arquivoNome, conteudo_base64: arquivoBase64 };
+    }
+
+    btnEl.disabled = true;
+    mostrarStatus("loading", "Enviando para o S3 e processando com Amazon Bedrock...");
+
+    if (!UPLOAD_URL) {
+      setTimeout(() => {
+        mostrarStatus("ok", "Demonstração: documento seria processado e apareceria no painel em segundos.");
+        btnEl.disabled = false;
+      }, 1200);
+      return;
+    }
+
+    try {
+      const res = await fetch(UPLOAD_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      const body = typeof json.body === "string" ? JSON.parse(json.body) : json;
+
+      // A Lambda pode retornar statusCode 400/500 dentro do corpo mesmo com HTTP 200
+      const statusInterno = json.statusCode || res.status;
+      if (statusInterno >= 400) {
+        mostrarStatus("erro", "Erro ao processar: " + (body.erro || "erro desconhecido"));
+        btnEl.disabled = false;
+        return;
+      }
+
+      const resultadoInterno = body.resultado && typeof body.resultado.body === "string"
+        ? JSON.parse(body.resultado.body)
+        : null;
+      const item = Array.isArray(resultadoInterno) ? resultadoInterno[0] : null;
+
+      if (item && item.erro) {
+        mostrarStatus("erro", "Erro no processamento: " + item.erro);
+      } else if (item && item.status === "suspeito") {
+        mostrarStatus("fraude", `Sinistro ${item.sinistro_id} processado — SUSPEITA DE FRAUDE detectada. Alerta enviado por e-mail.`);
+      } else if (item) {
+        mostrarStatus("ok", `Sinistro ${item.sinistro_id} processado com sucesso. Status: concluído.`);
+      } else {
+        mostrarStatus("ok", "Documento enviado e processado.");
+      }
+
+      await carregarDados();
+    } catch (e) {
+      mostrarStatus("erro", "Erro ao enviar: " + e.message);
+    } finally {
+      btnEl.disabled = false;
+    }
+  }
+
+  function mostrarStatus(tipo, msg){
+    const el = document.getElementById("uploadStatus");
+    el.className = "upload-status show " + tipo;
+    el.textContent = msg;
+  }
+
+  carregarDados();
+</script>
+
+</body>
+</html>

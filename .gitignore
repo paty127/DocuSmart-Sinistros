@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+
+.env
+
+.vscode/
+
+.idea/
+
+*.zip
+
+*.rar
+
+*.log
+
+.DS_Store
